@@ -1,5 +1,5 @@
 [package]
-name = "taches-cli-rust"
+name = "taches-cli"
 version = "0.1.0"
 edition = "2024"
 
@@ -8,5 +8,10 @@ chrono = { version = "0.4", features = ["unstable-locales", "serde"] }
 chrono-tz = "0.10.4"
 clap = { version = "4.5.50", features = ["derive"] }
 colored = "3.0.0"
+csv = "1.4.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.145"
+
+[profile.release]
+strip = "symbols"
+lto = true
