@@ -1,0 +1,16 @@
+{
+    "search.exclude": {
+        "**/target": true
+    },
+    "lldb.verboseLogging": true,
+    "rust-analyzer.check.command": "clippy",
+    "rust-analyzer.cargo.autoreload": true,
+    "rust-analyzer.check.workspace": true,
+    "[rust]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "rust-lang.rust-analyzer",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    }
+}
