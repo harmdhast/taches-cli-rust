@@ -18,6 +18,13 @@ struct Cli {
     command: Option<Commands>,
 }
 
+#[derive(Default, Clone, clap::ValueEnum)]
+enum OutputFormat {
+    #[default]
+    Csv,
+    Markdown,
+}
+
 #[derive(Subcommand)]
 enum Commands {
     /// Add a new task
@@ -44,6 +51,15 @@ enum Commands {
     Info {
         /// The ID of the task to get info about
         task_id: u32,
+    },
+    /// Export tasks to a file
+    Export {
+        /// The format to export the tasks to (optional, default: csv)
+        #[arg(short = 'f', long, default_value = "csv")]
+        format: OutputFormat,
+        /// The filename to export the tasks to (optional, default: tasks_export.csv)
+        #[arg(short = 'o', long)]
+        filename: Option<String>,
     },
 }
 
@@ -94,18 +110,35 @@ fn main() {
         }
         Some(Commands::Info { task_id }) => {
             let task_list = TaskList::new();
+
             match task_list.get_task(*task_id) {
                 Some(task) => {
+                    println!("\n#### Task {task_id} Info ####");
                     println!(
-                        "Task ID: {}\nTitle: {}\nStatus: {}\nDue Date: {}",
+                        "{:3}. {}\n   Status: {}\n   Due Date: {}",
                         task.id,
                         task.title,
-                        if task.done { "Completed" } else { "Pending" },
+                        if task.done {
+                            "Completed".green()
+                        } else {
+                            "Pending".bright_black()
+                        },
                         display_date(task.due_date, task.done)
                     );
                 }
                 None => {
                     println!("No task found with ID: {task_id}");
+                }
+            }
+        }
+        Some(Commands::Export { format, filename }) => {
+            let task_list = TaskList::new();
+            match format {
+                OutputFormat::Csv => {
+                    utils::export_csv(&task_list, filename.as_deref());
+                }
+                OutputFormat::Markdown => {
+                    utils::export_markdown(&task_list, filename.as_deref());
                 }
             }
         }
